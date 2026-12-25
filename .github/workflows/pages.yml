@@ -1296,7 +1296,7 @@ jobs:
           python3 - <<'PY'
           
           import json, pathlib, re
-          url = "https://beijing-test.oss-cn-beijing.aliyuncs.com/%E9%A6%96%E5%B8%A7%E5%9B%BE.jpg?Expires=1798235305&OSSAccessKeyId=TMP.F2knVXqpEVhEPtH9Jbc2wsQoctSe2j1TwUu8W9HR7oY6FKyjADzQrGBcEXuSWyLEbvPedYpmoo6kEKzeEeLghK7FnFeXn6bri9bZEVHkLk5BnD&Signature=gjuCjR3OvStxomCCyYgsvRa%2FPWQ%3D"
+          url = "https://beijing-test.oss-cn-beijing.aliyuncs.com/%E9%A6%96%E5%B8%A7%E5%9B%BE.jpg"
           # Display-only: dataUrl is also read back by canvas/WebGL (fireworks
           # sampling, photo wall), and the cross-origin OSS image cannot be
           # read back, which auto-opened the photo dialog and skipped the
