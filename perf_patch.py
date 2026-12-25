@@ -107,3 +107,8 @@ for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
     print('mediapipe deferred replacements', n)
     if n:
         jp.write_text(js2)
+# --- round5: strip diagnostic probes from shipped HTML ---
+h = idx.read_text()
+h, np1 = re.subn(r'<script>if\(location\.search\.includes\(\'perf\'\)\).*?</script>', '', h, flags=re.S)
+idx.write_text(h)
+print('probes stripped', np1, 'index bytes', len(h))
