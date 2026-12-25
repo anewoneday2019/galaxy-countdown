@@ -1337,7 +1337,7 @@ jobs:
           code += '''
           (() => { const pre = new Image(); pre.src = './media/christmas-photo.png'; pre.decode?.().catch(() => {}); })();
           (() => {
-            let seenBusy = false; let seenFireworks = false; let idleSince = 0;
+            window.__setupAutoFocus = (experience, controls) => { if (window.__autoFocusArmed) return; window.__autoFocusArmed = true; let seenBusy = false; let seenFireworks = false; let idleSince = 0;
             const started = Date.now();
             const timer = setInterval(() => {
               try {
@@ -1358,7 +1358,7 @@ jobs:
             }, 500);
           })();
           '''
-          code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();' + chr(10); main.write_text(code)
+          code = code.replace('(() => {' + chr(10) + '            window.__setupAutoFocus', 'window.__setupAutoFocus', 1); code = code.replace('controls.playIntroPoetry', 'window.__setupAutoFocus?.(experience, controls), controls.playIntroPoetry', 1); code = code[:code.rfind('})();')] + '};' + chr(10); code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();' + chr(10); main.write_text(code)
           print('preload + auto final-step focus appended')
           print('OSS display-only photo patch done')
           PY
