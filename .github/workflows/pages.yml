@@ -1358,7 +1358,7 @@ jobs:
             }, 500);
           })();
           '''
-          code = code.replace('(() => {' + chr(10) + '            window.__setupAutoFocus', 'window.__setupAutoFocus', 1); code = code.replace('controls.playIntroPoetry', 'window.__setupAutoFocus?.(experience, controls), controls.playIntroPoetry', 1); code = code[:code.rfind('})();')] + '};' + chr(10); code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();' + chr(10); main.write_text(code)
+          code = re.sub(r"\(\(\) => \{\s*window\.__setupAutoFocus", 'window.__setupAutoFocus', code, count=1); code = code.replace('controls.playIntroPoetry', 'window.__setupAutoFocus?.(experience, controls), controls.playIntroPoetry', 1); code = code[:code.rfind('})();')] + '};' + chr(10); code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();' + chr(10); main.write_text(code)
           print('preload + auto final-step focus appended')
           print('OSS display-only photo patch done')
           PY
