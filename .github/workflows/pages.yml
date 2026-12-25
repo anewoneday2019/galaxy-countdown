@@ -1330,7 +1330,7 @@ jobs:
           code += '''
           // Auto final step: focus the circular photo ornament after opening.
           (() => {
-            let seenBusy = false;
+            let seenBusy = false; let seenFireworks = false;
             let idleSince = 0;
             const started = Date.now();
             const timer = setInterval(() => {
@@ -1343,8 +1343,8 @@ jobs:
                   || Boolean(experience.photoFireworks?.playing)
                   || Boolean(poetry && !poetry.classList.contains('is-hidden') && poetry.textContent.trim())
                   || Boolean(finale && !finale.classList.contains('is-hidden') && finale.textContent.trim());
-                if (busy) { seenBusy = true; idleSince = 0; return; }
-                if (!seenBusy || !experience.introCompleted || experience.mode !== 'TREE') return;
+                if (experience.photoFireworks?.playing) seenFireworks = true; if (busy) { seenBusy = true; idleSince = 0; return; }
+                if (!seenBusy || !seenFireworks || !experience.introCompleted) return; if (experience.mode !== 'TREE' && experience.mode !== 'SCATTER') return;
                 if (!experience.photoWall?.hasVisiblePhotos?.()) return;
                 if (!idleSince) { idleSince = Date.now(); return; }
                 if (Date.now() - idleSince < 2000) return;
