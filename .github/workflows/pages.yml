@@ -1318,12 +1318,44 @@ jobs:
           print('img src display patches:', n2)
           assert n2 > 0, 'no img src display assignment found in Controls.js'
           p.write_text(s)
-          # Diagnostics for the auto-trigger hook (final step): print flow lines.
-          keys = ('FEATURE_PHOTO', 'addPhoto', 'focusPhoto', 'selectPhoto', 'onPhoto', 'photoWall', 'intro', 'finale', 'blessing', 'TREE', 'mode')
-          for q in sorted(pathlib.Path('src').rglob('*.js')):
-              for line in q.read_text().splitlines():
-                  if any(k in line for k in keys):
-                      print('flow:', q.name, line.strip()[:220])
+          
+          # Final step auto-trigger: once the automatic opening (countdown /
+          # photo fireworks / blessing) has finished and the circular photo
+          # ornament is showing in TREE mode, focus it automatically, exactly
+          # like a manual click on the ornament (focusPhoto). Never at load:
+          # it only arms after the opening was seen busy, then idle ~2s.
+          main = pathlib.Path('src/main.js')
+          code = main.read_text()
+          assert 'experience' in code and 'controls' in code
+          code += '''
+          // Auto final step: focus the circular photo ornament after opening.
+          (() => {
+            let seenBusy = false;
+            let idleSince = 0;
+            const started = Date.now();
+            const timer = setInterval(() => {
+              try {
+                if (Date.now() - started > 240000) { clearInterval(timer); return; }
+                const poetry = document.getElementById('intro-poetry');
+                const finale = document.querySelector('.blessing-finale');
+                const busy = Boolean(controls?.openingPlaying)
+                  || Boolean(controls?._finaleFireworksActive)
+                  || Boolean(experience.photoFireworks?.playing)
+                  || Boolean(poetry && !poetry.classList.contains('is-hidden') && poetry.textContent.trim())
+                  || Boolean(finale && !finale.classList.contains('is-hidden') && finale.textContent.trim());
+                if (busy) { seenBusy = true; idleSince = 0; return; }
+                if (!seenBusy || !experience.introCompleted || experience.mode !== 'TREE') return;
+                if (!experience.photoWall?.hasVisiblePhotos?.()) return;
+                if (!idleSince) { idleSince = Date.now(); return; }
+                if (Date.now() - idleSince < 2000) return;
+                clearInterval(timer);
+                experience.focusPhoto('christmas-first-frame');
+              } catch {}
+            }, 500);
+          })();
+          '''
+          main.write_text(code)
+          print('auto final-step focus appended to src/main.js')
           print('OSS display-only photo patch done')
           PY
           npm run build
