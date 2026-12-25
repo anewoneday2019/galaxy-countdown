@@ -1293,6 +1293,22 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 --max-time 90 \
             https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task \
             --output public/mediapipe/hand_landmarker.task
+          python3 - <<'PY'
+          import pathlib, re
+          url = "https://beijing-test.oss-cn-beijing.aliyuncs.com/%E9%A6%96%E5%B8%A7%E5%9B%BE.jpg?Expires=1798235305&OSSAccessKeyId=TMP.F2knVXqpEVhEPtH9Jbc2wsQoctSe2j1TwUu8W9HR7oY6FKyjADzQrGBcEXuSWyLEbvPedYpmoo6kEKzeEeLghK7FnFeXn6bri9bZEVHkLk5BnD&Signature=gjuCjR3OvStxomCCyYgsvRa%2FPWQ%3D"
+          total = 0
+          for p in pathlib.Path('.').rglob('*'):
+              if p.is_file() and p.suffix.lower() in {'.js', '.css', '.html'} and not {'node_modules', 'dist', 'public'} & set(p.parts):
+                  s = p.read_text(errors='ignore')
+                  s2, n = re.subn(r"([`'\"])[^`'\"]*\.(?:png|jpe?g|webp|gif)(?:\?[^`'\"]*)?\1", lambda m: m.group(1) + url + m.group(1), s)
+                  s2, n2 = re.subn(r"url\((?!['\"])[^)]*\.(?:png|jpe?g|webp|gif)[^)]*\)", 'url(' + url + ')', s2)
+                  if n + n2:
+                      print('OSS image replace:', p, n + n2)
+                      total += n + n2
+                      p.write_text(s2)
+          print('OSS image replacements:', total)
+          assert total > 0, 'no image reference found'
+          PY
           npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
