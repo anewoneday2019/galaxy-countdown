@@ -42,3 +42,21 @@ if '__perf' not in h:
     h = h.replace('<head>', '<head>' + probe, 1) if '<head>' in h else probe + h
     idx.write_text(h)
     print('probe injected')
+# --- round2b: bundle composition + cold-fetch probe ---
+import collections, gzip
+for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
+    js = jp.read_text(errors='ignore')
+    print('JSFILE', jp.name, len(js), 'gzip', len(gzip.compress(js.encode(), 9)))
+    for kw in ('HandLandmarker','FilesetResolver','mediapipe','vision_wasm','WebGLRenderer','createRoot','精细','particle','Particle','倒计时','setTimeout','requestAnimationFrame','createImageBitmap','compileAsync','powerPreference','antialias','setPixelRatio','devicePixelRatio'):
+        print('KW', kw, js.count(kw), js.find(kw))
+    for kw in ('精细','倒计时'):
+        for m in list(re.finditer(kw, js))[:4]:
+            print('CTX', kw, js[max(0,m.start()-160):m.start()+160].replace(chr(10),' '))
+    print('TIMEOUTS', collections.Counter(re.findall(r'setTimeout\([^,;]{0,60},(\d{3,6})\)', js)).most_common(20))
+    print('BIGINTS', collections.Counter(re.findall(r'\b(\d{4,7})\b', js)).most_common(25))
+probe2 = r'''<script>if(location.search.includes('perf')){(function(){var L=[];function log(k,v){L.push(k+'='+Math.round(v))}var d;function show(){if(!d){d=document.createElement('div');d.id='__perf2';d.style.cssText='position:fixed;z-index:99999;left:0;bottom:0;background:#002;color:#ff0;font:13px monospace;max-width:95vw;white-space:pre-wrap;padding:8px';document.body.appendChild(d)}d.textContent='PERF2 t='+Math.round(performance.now())+' '+L.join(' | ')}setInterval(show,3000);function cold(name,url){var t=performance.now();return fetch(url+(url.includes('?')?'&':'?')+'cb='+Date.now()+Math.random(),{cache:'no-store'}).then(function(r){return r.arrayBuffer()}).then(function(b){log('cold_'+name+'_ms',performance.now()-t);log('cold_'+name+'_bytes',b.byteLength)}).catch(function(e){L.push('cold_'+name+'_err')})}setTimeout(function(){var rs=performance.getEntriesByType('resource');var js=rs.find(function(r){return r.name.endsWith('.js')});var css=rs.find(function(r){return r.name.endsWith('.css')});var seq=Promise.resolve();if(js)seq=seq.then(function(){return cold('js',js.name)});if(css)seq=seq.then(function(){return cold('css',css.name)});seq.then(function(){return cold('doc',location.origin+location.pathname)}).then(function(){return cold('mp3',location.origin+location.pathname+'music/video-soundtrack.mp3')}).then(show)},3000)})()}</script>'''
+h = idx.read_text()
+if '__perf2' not in h:
+    h = h.replace('<head>', '<head>' + probe2, 1)
+    idx.write_text(h)
+    print('probe2 injected')
