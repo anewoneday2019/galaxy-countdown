@@ -15,6 +15,7 @@ for p in pathlib.Path('dist').rglob('*'):
         s,n2=re.subn(r'<link[^>]+\.mp3[^>]*rel=["\']preload["\'][^>]*>','',s)
         print('removed audio preload links',n+n2)
     s=s.replace('./audio/last-christmas-opt.mp3','./music/video-soundtrack.mp3'); s=s.replace('last-christmas-opt.mp3','video-soundtrack.mp3')
+    
     s=re.sub(r"(preload\s*[:=]\s*[\"'])auto([\"'])",r'\1metadata\2',s)
     if p.name=='index.html' and 'preconnect' not in s:
         s=s.replace('</head>','<link rel="preconnect" href="https://beijing-test.oss-cn-beijing.aliyuncs.com" crossorigin></head>',1)
@@ -112,3 +113,13 @@ h = idx.read_text()
 h, np1 = re.subn(r'<script>if\(location\.search\.includes\(\'perf\'\)\).*?</script>', '', h, flags=re.S)
 idx.write_text(h)
 print('probes stripped', np1, 'index bytes', len(h))
+# --- blessing copy: remove the duplicated second 一些 ---
+for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
+    js = jp.read_text(errors='ignore')
+    js2 = js.replace('在你身上看到了一些超乎同龄人的一些特质', '在你身上看到了一些超乎同龄人的特质')
+    if js2 != js:
+        jp.write_text(js2)
+        print('blessing copy fixed', jp.name)
+swp = pathlib.Path('dist/sw.js')
+swp.write_text(swp.read_text().replace('galaxy-v1', 'galaxy-v2'))
+print('sw cache galaxy-v2')
