@@ -90,3 +90,20 @@ if 'serviceWorker' not in h:
     h = h.replace('</body>', reg + '</body>', 1) if '</body>' in h else h + reg
 idx.write_text(h)
 print('round3 done, index bytes', len(h))
+# --- round4: defer MediaPipe wasm (3.3MB at ~4.9s) until idle/user gesture ---
+for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
+    js = jp.read_text(errors='ignore')
+    for kw in ('forVisionTasks', 'vision_wasm', 'hand_landmarker'):
+        for m in list(re.finditer(kw, js))[:3]:
+            print('MPCTX', kw, js[max(0, m.start()-200):m.start()+200].replace(chr(10), ' '))
+    pat = re.compile(r'([A-Za-z_$][\w$]*)\.forVisionTasks\(([^()]*)\)')
+    def defer(m):
+        call = m.group(0)
+        return ('(new Promise(function(r){var done=false;function go(){if(done)return;done=true;r(' + call + ')}'
+                'var t=setTimeout(go,14000);'
+                'addEventListener("pointerdown",function(){clearTimeout(t);go()},{once:true});'
+                'addEventListener("keydown",function(){clearTimeout(t);go()},{once:true})}))')
+    js2, n = pat.subn(defer, js, count=1)
+    print('mediapipe deferred replacements', n)
+    if n:
+        jp.write_text(js2)
