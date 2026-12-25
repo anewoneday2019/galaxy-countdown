@@ -1362,7 +1362,7 @@ jobs:
           print('preload + auto final-step focus appended')
           print('OSS display-only photo patch done')
           PY
-          npm run build
+          npm run build && python3 ../perf_patch.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
