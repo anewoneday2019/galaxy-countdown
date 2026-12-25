@@ -1314,8 +1314,22 @@ jobs:
           s, n2 = re.subn(r"(\.src\s*=\s*)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl\b", r"\1(\2?.displayUrl || \2?.dataUrl)", s)
           s, n3 = re.subn(r"(src=[\"']\$\{)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl(\}[\"'])", r"\1\2?.displayUrl || \2?.dataUrl\3", s)
           print('img src display patches:', n2, n3)
+          
           assert n2 + n3 > 0, 'no img src display assignment found in Controls.js'
           p.write_text(s)
+          # PhotoWall copies each photo into an item as {id, dataUrl: x.dataUrl},
+          # which would drop displayUrl; carry it through so the thumbnail /
+          # photo modal img actually shows the OSS image.
+          total = 0
+          for q in pathlib.Path('src').rglob('*.js'):
+              t = q.read_text()
+              t, m = re.subn(r"dataUrl:\s*([A-Za-z_$][\w$]*)\.dataUrl\b", r"dataUrl: \1.dataUrl, displayUrl: \1.displayUrl", t)
+              if m:
+                  print('displayUrl carried in', q, m)
+                  q.write_text(t)
+                  total += m
+          print('displayUrl carry patches:', total)
+          assert total > 0, 'no photo copy site found to carry displayUrl'
           print('OSS display-only photo patch done')
           PY
           npm run build
