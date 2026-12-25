@@ -1294,20 +1294,29 @@ jobs:
             https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task \
             --output public/mediapipe/hand_landmarker.task
           python3 - <<'PY'
-          import pathlib, re
+          
+          import json, pathlib, re
           url = "https://beijing-test.oss-cn-beijing.aliyuncs.com/%E9%A6%96%E5%B8%A7%E5%9B%BE.jpg?Expires=1798235305&OSSAccessKeyId=TMP.F2knVXqpEVhEPtH9Jbc2wsQoctSe2j1TwUu8W9HR7oY6FKyjADzQrGBcEXuSWyLEbvPedYpmoo6kEKzeEeLghK7FnFeXn6bri9bZEVHkLk5BnD&Signature=gjuCjR3OvStxomCCyYgsvRa%2FPWQ%3D"
-          total = 0
-          for p in pathlib.Path('.').rglob('*'):
-              if p.is_file() and p.suffix.lower() in {'.js', '.css', '.html'} and not {'node_modules', 'dist', 'public'} & set(p.parts):
-                  s = p.read_text(errors='ignore')
-                  s2, n = re.subn(r"([`'\"])[^`'\"]*\.(?:png|jpe?g|webp|gif)(?:\?[^`'\"]*)?\1", lambda m: m.group(1) + url + m.group(1), s)
-                  s2, n2 = re.subn(r"url\((?!['\"])[^)]*\.(?:png|jpe?g|webp|gif)[^)]*\)", 'url(' + url + ')', s2)
-                  if n + n2:
-                      print('OSS image replace:', p, n + n2)
-                      total += n + n2
-                      p.write_text(s2)
-          print('OSS image replacements:', total)
-          assert total > 0, 'no image reference found'
+          # Display-only: dataUrl is also read back by canvas/WebGL (fireworks
+          # sampling, photo wall), and the cross-origin OSS image cannot be
+          # read back, which auto-opened the photo dialog and skipped the
+          # fireworks. Keep dataUrl local for reading; only img display
+          # (thumbnail / photo modal in Controls) uses the OSS displayUrl.
+          # Download filenames and other image strings stay untouched.
+          p = pathlib.Path('src/ui/Controls.js')
+          s = p.read_text()
+          for line in s.splitlines():
+              if 'dataUrl' in line or 'christmas' in line:
+                  print('Controls ref:', line.strip()[:240])
+          s, n = re.subn(r"(id:\s*['\"]christmas-first-frame['\"]\s*,\s*dataUrl:\s*)([`'\"])[^`'\"]*christmas-photo\.png\2", lambda m: m.group(0) + ', displayUrl: ' + json.dumps(url), s)
+          print('default photo displayUrl added:', n)
+          assert n == 1, 'default photo definition not found'
+          s, n2 = re.subn(r"(\.src\s*=\s*)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl\b", r"\1(\2?.displayUrl || \2?.dataUrl)", s)
+          s, n3 = re.subn(r"(src=[\"']\$\{)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl(\}[\"'])", r"\1\2?.displayUrl || \2?.dataUrl\3", s)
+          print('img src display patches:', n2, n3)
+          assert n2 + n3 > 0, 'no img src display assignment found in Controls.js'
+          p.write_text(s)
+          print('OSS display-only photo patch done')
           PY
           npm run build
       - uses: actions/upload-pages-artifact@v3
