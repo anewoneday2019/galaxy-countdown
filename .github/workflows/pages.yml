@@ -1342,8 +1342,8 @@ jobs:
             const timer = setInterval(() => {
               try {
                 if (Date.now() - started > 240000) { clearInterval(timer); return; }
-                const busy = Boolean(controls?.openingPlaying)
-                  || Boolean(controls?._finaleFireworksActive)
+                const busy = false
+                  
                   || Boolean(experience.photoFireworks?.playing);
                 if (experience.photoFireworks?.playing) seenFireworks = true;
                 document.title = 'AF open=' + controls?.openingPlaying + ' fin=' + controls?._finaleFireworksActive + ' fw=' + experience.photoFireworks?.playing + ' mode=' + experience.mode + ' seen=' + seenBusy + '/' + seenFireworks + ' vis=' + experience.photoWall?.hasVisiblePhotos?.(); if (busy) { seenBusy = true; idleSince = 0; return; }
@@ -1351,7 +1351,7 @@ jobs:
                 if (experience.mode !== 'TREE' && experience.mode !== 'SCATTER') return;
                 if (!experience.photoWall?.hasVisiblePhotos?.()) return;
                 if (!idleSince) { idleSince = Date.now(); return; }
-                if (Date.now() - idleSince < 2000) return;
+                if (Date.now() - idleSince < 6000) return;
                 clearInterval(timer);
                 experience.focusPhoto('christmas-first-frame');
               } catch {}
