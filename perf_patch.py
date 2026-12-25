@@ -60,3 +60,33 @@ if '__perf2' not in h:
     h = h.replace('<head>', '<head>' + probe2, 1)
     idx.write_text(h)
     print('probe2 injected')
+# --- round3 opt: measured cold RTT ~400ms/req, JS cold 1027ms, CSS cold 415ms ---
+# 1) inline CSS (kills render-blocking request), 2) JS fetchpriority+modulepreload,
+# 3) audio preload=none (music still autoplays via app, no bandwidth fight),
+# 4) instant star placeholder until React mounts, 5) SW cache-first static assets.
+h = idx.read_text()
+m = re.search(r'<link[^>]+rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>', h) or re.search(r'<link[^>]+href="([^"]+\.css)"[^>]*rel="stylesheet"[^>]*>', h)
+if m:
+    cssp = pathlib.Path('dist') / m.group(1).lstrip('./')
+    if cssp.exists():
+        css = cssp.read_text(errors='ignore')
+        h = h[:m.start()] + '<style>' + css + '</style>' + h[m.end():]
+        print('CSS inlined', len(css))
+ms = re.search(r'<script[^>]+src="([^"]+\.js)"[^>]*>', h)
+if ms and 'modulepreload' not in h:
+    tag = ms.group(0)
+    newtag = tag.replace('<script', '<script fetchpriority="high"', 1) if 'fetchpriority' not in tag else tag
+    h = h.replace(tag, '<link rel="modulepreload" fetchpriority="high" href="' + ms.group(1) + '">' + newtag, 1)
+    print('JS preload+fetchpriority', ms.group(1))
+h, na = re.subn(r'(<audio[^>]+preload=")metadata(")', r'\1none\2', h)
+print('audio preload none', na)
+if 'galaxy-loading' not in h:
+    ph = '<style id="galaxy-loading">html,body{background:#05020d;margin:0}#root:empty{min-height:100vh;display:flex;align-items:center;justify-content:center}#root:empty::after{content:"\\2726  \\661f\\6cb3\\6c47\\805a\\4e2d";color:#d8c9ff;font:15px system-ui,sans-serif;letter-spacing:.35em;animation:gp 1.2s ease-in-out infinite alternate}@keyframes gp{from{opacity:.35}to{opacity:1}}</style>'
+    h = h.replace('</head>', ph + '</head>', 1)
+sw = r'''const C='galaxy-v1';self.addEventListener('install',e=>{self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||e.request.headers.has('range'))return;const p=u.pathname;if(/\/(assets|media|music|mediapipe)\//.test(p)||/\.(wasm|task|mp3|png|jpg)$/.test(p)){e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}))}});'''
+pathlib.Path('dist/sw.js').write_text(sw)
+if 'serviceWorker' not in h:
+    reg = '<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>'
+    h = h.replace('</body>', reg + '</body>', 1) if '</body>' in h else h + reg
+idx.write_text(h)
+print('round3 done, index bytes', len(h))
