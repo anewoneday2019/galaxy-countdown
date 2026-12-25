@@ -1311,25 +1311,19 @@ jobs:
           s, n = re.subn(r"(id:\s*['\"]christmas-first-frame['\"]\s*,\s*dataUrl:\s*)([`'\"])[^`'\"]*christmas-photo\.png\2", lambda m: m.group(0) + ', displayUrl: ' + json.dumps(url), s)
           print('default photo displayUrl added:', n)
           assert n == 1, 'default photo definition not found'
-          s, n2 = re.subn(r"(\.src\s*=\s*)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl\b", r"\1(\2?.displayUrl || \2?.dataUrl)", s)
-          s, n3 = re.subn(r"(src=[\"']\$\{)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl(\}[\"'])", r"\1\2?.displayUrl || \2?.dataUrl\3", s)
-          print('img src display patches:', n2, n3)
           
-          assert n2 + n3 > 0, 'no img src display assignment found in Controls.js'
+          # Thumbnail/modal img: show OSS for the default photo by id, even if
+          # the photo-wall item copy dropped displayUrl.
+          s, n2 = re.subn(r"(\.src\s*=\s*)([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)(?:\?\.|\.)dataUrl\b", lambda m: m.group(1) + "(" + m.group(2) + "?.id === 'christmas-first-frame' ? " + json.dumps(url) + " : " + m.group(2) + "?.dataUrl)", s)
+          print('img src display patches:', n2)
+          assert n2 > 0, 'no img src display assignment found in Controls.js'
           p.write_text(s)
-          # PhotoWall copies each photo into an item as {id, dataUrl: x.dataUrl},
-          # which would drop displayUrl; carry it through so the thumbnail /
-          # photo modal img actually shows the OSS image.
-          total = 0
-          for q in pathlib.Path('src').rglob('*.js'):
-              t = q.read_text()
-              t, m = re.subn(r"dataUrl:\s*([A-Za-z_$][\w$]*)\.dataUrl\b", r"dataUrl: \1.dataUrl, displayUrl: \1.displayUrl", t)
-              if m:
-                  print('displayUrl carried in', q, m)
-                  q.write_text(t)
-                  total += m
-          print('displayUrl carry patches:', total)
-          assert total > 0, 'no photo copy site found to carry displayUrl'
+          # Diagnostics for the auto-trigger hook (final step): print flow lines.
+          keys = ('FEATURE_PHOTO', 'addPhoto', 'focusPhoto', 'selectPhoto', 'onPhoto', 'photoWall', 'intro', 'finale', 'blessing', 'TREE', 'mode')
+          for q in sorted(pathlib.Path('src').rglob('*.js')):
+              for line in q.read_text().splitlines():
+                  if any(k in line for k in keys):
+                      print('flow:', q.name, line.strip()[:220])
           print('OSS display-only photo patch done')
           PY
           npm run build
