@@ -1358,8 +1358,7 @@ jobs:
             }, 500);
           })();
           '''
-          code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();
-'; main.write_text(code)
+          code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();; main.write_text(code)
           print('preload + auto final-step focus appended')
           print('OSS display-only photo patch done')
           PY
