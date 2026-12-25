@@ -14,7 +14,7 @@ for p in pathlib.Path('dist').rglob('*'):
         s,n=re.subn(r'<link[^>]+rel=["\']preload["\'][^>]*\.mp3[^>]*>','',s)
         s,n2=re.subn(r'<link[^>]+\.mp3[^>]*rel=["\']preload["\'][^>]*>','',s)
         print('removed audio preload links',n+n2)
-    s=s.replace('last-christmas-opt.mp3','video-soundtrack.mp3')
+    s=s.replace('./audio/last-christmas-opt.mp3','./music/video-soundtrack.mp3'); s=s.replace('last-christmas-opt.mp3','video-soundtrack.mp3')
     s=re.sub(r"(preload\s*[:=]\s*[\"'])auto([\"'])",r'\1metadata\2',s)
     if p.name=='index.html' and 'preconnect' not in s:
         s=s.replace('</head>','<link rel="preconnect" href="https://beijing-test.oss-cn-beijing.aliyuncs.com" crossorigin></head>',1)
