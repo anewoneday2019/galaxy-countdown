@@ -1322,7 +1322,7 @@ jobs:
           
           p.write_text(s)
           # Timing diagnostics: countdown -> fireworks/photo handoff.
-          keys = ('setTimeout', 'countdown', 'opening', 'finale', 'playIntroPoetry', 'startPhotoFireworks', 'delay', 'duration')
+          keys = ('setTimeout', 'countdown', 'opening', 'finale', 'playIntroPoetry', 'startPhotoFireworks', 'delay', 'duration', 'phase', 'launch', 'rocket', 'burst', 'countdownElapsed', 'sample', 'COUNTDOWN', 'FIREWORK')
           for q in sorted(pathlib.Path('src').rglob('*.js')):
               for line in q.read_text().splitlines():
                   if any(k in line for k in keys):
@@ -1346,7 +1346,7 @@ jobs:
                   || Boolean(controls?._finaleFireworksActive)
                   || Boolean(experience.photoFireworks?.playing);
                 if (experience.photoFireworks?.playing) seenFireworks = true;
-                if (busy) { seenBusy = true; idleSince = 0; return; }
+                document.title = 'AF open=' + controls?.openingPlaying + ' fin=' + controls?._finaleFireworksActive + ' fw=' + experience.photoFireworks?.playing + ' mode=' + experience.mode + ' seen=' + seenBusy + '/' + seenFireworks + ' vis=' + experience.photoWall?.hasVisiblePhotos?.(); if (busy) { seenBusy = true; idleSince = 0; return; }
                 if (!seenBusy || !seenFireworks || !experience.introCompleted) return;
                 if (experience.mode !== 'TREE' && experience.mode !== 'SCATTER') return;
                 if (!experience.photoWall?.hasVisiblePhotos?.()) return;
@@ -1358,7 +1358,8 @@ jobs:
             }, 500);
           })();
           '''
-          main.write_text(code)
+          code += '(() => { const o = new Image(); o.src = ' + json.dumps(url) + '; o.decode?.().catch(() => {}); })();
+'; main.write_text(code)
           print('preload + auto final-step focus appended')
           print('OSS display-only photo patch done')
           PY
