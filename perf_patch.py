@@ -29,3 +29,16 @@ if photo.exists():
     photo.write_bytes(pathlib.Path('/tmp/photo.jpg').read_bytes())
     print('PHOTO',before,'->',photo.stat().st_size)
 print('perf_patch done')
+# --- round2: asset inventory + ?perf=1 probe (inert otherwise) ---
+for p in sorted(pathlib.Path('dist').rglob('*')):
+    if p.is_file(): print('DIST', p, p.stat().st_size)
+idx = pathlib.Path('dist/index.html')
+h = idx.read_text()
+for line in h.splitlines():
+    if any(k in line for k in ('<script', '<link', '<audio', 'font')):
+        print('HEADLINE', line.strip()[:400])
+probe = r'''<script>if(location.search.includes('perf')){(function(){var L=[];function log(k,v){L.push(k+'='+Math.round(v))}try{new PerformanceObserver(function(e){e.getEntries().forEach(function(x){log('longtask@'+Math.round(x.startTime),x.duration)})}).observe({entryTypes:['longtask']})}catch(e){}try{new PerformanceObserver(function(e){e.getEntries().forEach(function(x){log(x.name,x.startTime)})}).observe({type:'paint',buffered:true})}catch(e){}var f=0;function raf(t){f++;if(f==1)log('raf1',t);if(f==30)log('raf30',t);if(f<90)requestAnimationFrame(raf)}requestAnimationFrame(raf);var seen={};setInterval(function(){var c=document.querySelector('canvas');if(c&&!seen.c){seen.c=1;log('canvasDOM',performance.now())}var tx=document.body?document.body.innerText:'';if(!seen.cd&&/\d{1,2}:\d{2}/.test(tx)){seen.cd=1;log('countdownText',performance.now())}if(!seen.merry&&tx.indexOf('圣诞快乐')>=0){seen.merry=1;log('merryText',performance.now())}},100);document.addEventListener('DOMContentLoaded',function(){log('DCL',performance.now())});window.addEventListener('load',function(){log('loadEvt',performance.now())});setTimeout(function(){var n=performance.getEntriesByType('navigation')[0];if(n){log('docRespEnd',n.responseEnd);log('domInteractive',n.domInteractive);log('docTransfer',n.transferSize)}performance.getEntriesByType('resource').forEach(function(r){var nm=r.name.split('/').pop().split('?')[0].slice(0,36);log('res:'+nm+'@'+Math.round(r.startTime)+'+dur',r.duration);log('res:'+nm+'_bytes',r.transferSize)});var d=document.createElement('div');d.id='__perf';d.style.cssText='position:fixed;z-index:99999;left:0;top:0;background:#000;color:#0f0;font:13px monospace;max-width:95vw;white-space:pre-wrap;padding:8px';d.textContent='PERF '+L.join(' | ');document.body.appendChild(d)},9000)})()}</script>'''
+if '__perf' not in h:
+    h = h.replace('<head>', '<head>' + probe, 1) if '<head>' in h else probe + h
+    idx.write_text(h)
+    print('probe injected')
