@@ -123,3 +123,13 @@ for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
 swp = pathlib.Path('dist/sw.js')
 swp.write_text(swp.read_text().replace('galaxy-v1', 'galaxy-v2'))
 print('sw cache galaxy-v2')
+# --- migrate already-saved blessing copy (same phrase only) ---
+for jp in sorted(pathlib.Path('dist/assets').glob('*.js')):
+    js = jp.read_text(errors='ignore')
+    old = 'n.lines.filter(r=>typeof r=="string")'
+    new = 'n.lines.filter(r=>typeof r=="string").map(r=>r.replace("在你身上看到了一些超乎同龄人的一些特质","在你身上看到了一些超乎同龄人的特质"))'
+    if old in js:
+        jp.write_text(js.replace(old, new))
+        print('blessing saved-copy migration', jp.name)
+swp.write_text(swp.read_text().replace('galaxy-v2', 'galaxy-v3'))
+print('sw cache galaxy-v3')
