@@ -1335,7 +1335,7 @@ jobs:
           code = main.read_text()
           assert 'experience' in code and 'controls' in code
           code += '''
-          (() => { const pre = new Image(); pre.src = './media/christmas-photo.png'; pre.decode?.().catch(() => {}); const applyDefaults = () => { const sel = document.querySelector('select[aria-label="渲染画质"]'); if (sel) { const opt = [...sel.options].find((o) => o.textContent.trim() === '精细'); if (opt && sel.value !== opt.value) { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } } const btn = document.querySelector('button[aria-label="播放背景音乐"], button[aria-label="暂停背景音乐"]'); if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click(); }; let tries = 0; const t = setInterval(() => { applyDefaults(); if (++tries > 20) clearInterval(t); }, 500); window.addEventListener('pointerdown', applyDefaults, { once: true }); window.addEventListener('keydown', applyDefaults, { once: true }); })();
+          (() => { const pre = new Image(); pre.src = './media/christmas-photo.png'; pre.decode?.().catch(() => {}); const applyDefaults = () => { const sel = document.querySelector('select[aria-label="渲染画质"]'); if (sel) { const opt = [...sel.options].find((o) => o.textContent.trim() === '精细'); if (opt && sel.value !== opt.value) { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); } } const btn = document.querySelector('button[aria-label="播放背景音乐"], button[aria-label="暂停背景音乐"]'); if (btn && btn.getAttribute('aria-pressed') !== 'true' && Date.now() - (window.__musicTried || 0) > 3000) { window.__musicTried = Date.now(); btn.click(); } }; let tries = 0; const t = setInterval(() => { applyDefaults(); if (++tries > 20) clearInterval(t); }, 500); window.addEventListener('pointerdown', applyDefaults, { once: true }); window.addEventListener('keydown', applyDefaults, { once: true }); })();
           (() => {
             window.__setupAutoFocus = (experience, controls) => { if (window.__autoFocusArmed) return; window.__autoFocusArmed = true; let seenBusy = false; let seenFireworks = false; let idleSince = 0;
             const started = Date.now();
@@ -1347,11 +1347,11 @@ jobs:
                   || Boolean(experience.photoFireworks?.playing);
                 if (experience.photoFireworks?.playing) seenFireworks = true;
                 document.title = 'AF open=' + controls?.openingPlaying + ' fin=' + controls?._finaleFireworksActive + ' fw=' + experience.photoFireworks?.playing + ' mode=' + experience.mode + ' seen=' + seenBusy + '/' + seenFireworks + ' vis=' + experience.photoWall?.hasVisiblePhotos?.(); if (busy) { seenBusy = true; idleSince = 0; return; }
-                if (!seenBusy || !seenFireworks || !experience.introCompleted) return;
+                if (Date.now() - started < 42000 || !experience.introCompleted) return;
                 if (experience.mode !== 'TREE' && experience.mode !== 'SCATTER') return;
                 if (!experience.photoWall?.hasVisiblePhotos?.()) return;
                 if (!idleSince) { idleSince = Date.now(); return; }
-                if (Date.now() - idleSince < 6000) return;
+                if (Date.now() - idleSince < 1000) return;
                 clearInterval(timer);
                 experience.focusPhoto('christmas-first-frame');
               } catch {}
