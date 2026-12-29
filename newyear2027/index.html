@@ -243,7 +243,7 @@ addEventListener('resize',resize);
 
 /* 形态时序：星河盘 -> 光环球 -> 星芒漩涡 -> 汇成2027 定住 */
 var SEQ=[0,2,3,1],seqIdx=0,from=0,to=0,morph=1,stageStart=performance.now(),finished=false;
-var HOLD=[4200,4200,4200,0],MORPH_MS=3400;
+var HOLD=[1800,1800,1800,0],MORPH_MS=2200;
 function nextStage(now){
   if(seqIdx>=SEQ.length-1){finished=true;return;}
   seqIdx++;from=to;to=SEQ[seqIdx];morph=0;stageStart=now;
