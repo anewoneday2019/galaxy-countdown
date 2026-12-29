@@ -67,7 +67,10 @@
     .cell{min-width:56px}.num{font-size:22px}.count{gap:7px;margin-top:16px}
     .letter .body{min-height:0}
     .letter .from{text-align:center}
-    .toolbar{top:auto;bottom:16px;right:50%;transform:translateX(50%)}
+    .toolbar{top:auto;bottom:14px;right:50%;transform:translateX(50%);white-space:nowrap}
+    .toolbar button{white-space:nowrap;padding:0 9px}
+    .brand{display:none}
+    .letter{bottom:88px}
     .hint{display:none}
   }
 </style>
@@ -89,7 +92,7 @@
 </div>
 
 <div class="letter">
-  <div class="to">致新的一年：</div>
+  <div class="to">致正在努力的你：</div>
   <div class="body"><span id="typed"></span><span class="cursor"></span></div>
   <div class="from">—— 星河为证</div>
 </div>
@@ -314,7 +317,7 @@ resize();
 setTimeout(function(){document.body.classList.add('ready');},350);
 
 /* 祝福信打字（原页右侧楷体 + 金色光标） */
-var letter='愿新的一年，风雪有归途，日子有热气；想见的人都在身边，所求皆如愿，所行化坦途。';
+var letter='愿新的一年，逢考必过，难题都有解法；熬过的夜都算数，努力终有回响，梦想一步步靠近。';
 var typed=document.getElementById('typed'),ti=0;
 setTimeout(function type(){
   if(ti<=letter.length){typed.textContent=letter.slice(0,ti++);setTimeout(type,95);}
