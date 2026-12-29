@@ -62,7 +62,9 @@
   @media(max-width:820px){
     .title{left:0;right:0;top:56px;text-align:center}
     .count{justify-content:center}
-    .letter{left:7vw;right:7vw;top:auto;bottom:86px;max-width:86vw;text-align:center}
+    .letter{left:7vw;right:7vw;top:auto;bottom:76px;max-width:86vw;text-align:center}
+    .letter .to{font-size:20px}.letter .body{font-size:18px;line-height:1.6;margin-top:8px}.letter .from{font-size:16px;margin-top:6px}
+    .cell{min-width:56px}.num{font-size:22px}.count{gap:7px;margin-top:16px}
     .letter .body{min-height:0}
     .letter .from{text-align:center}
     .toolbar{top:auto;bottom:16px;right:50%;transform:translateX(50%)}
@@ -196,7 +198,7 @@ if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed
 function shader(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
 var vs=shader(gl.VERTEX_SHADER,[
  'attribute vec3 aA;attribute vec3 aB;attribute vec3 aC;attribute vec3 aD;attribute vec3 aCol;attribute vec3 aMeta;',
- 'uniform float uTime,uMorph,uFrom,uTo,uRot,uTilt,uZoom,uPR,uAspect,uFit;',
+ 'uniform float uTime,uMorph,uFrom,uTo,uRot,uTilt,uZoom,uPR,uAspect,uFit,uYOff;',
  'varying vec3 vCol;varying float vA;',
  'vec3 pick(float k){return k<0.5?aA:(k<1.5?aB:(k<2.5?aC:aD));}',
  'void main(){',
@@ -208,7 +210,7 @@ var vs=shader(gl.VERTEX_SHADER,[
  ' float ct=cos(uTilt),st=sin(uTilt);',
  ' p=vec3(p.x,p.y*ct-p.z*st,p.y*st+p.z*ct);',
  ' float dist=4.6/uZoom; float persp=2.6/(dist+p.z);',
- ' vec2 xy=p.xy*persp; xy.x/=uAspect; xy*=uFit;',
+ ' vec2 xy=p.xy*persp; xy.x/=uAspect; xy*=uFit; xy.y+=uYOff;',
  ' gl_Position=vec4(xy,clamp(p.z*0.18,-0.9,0.9),1.0);',
  ' float tw=0.72+0.28*sin(uTime*2.2+aMeta.z*7.0);',
  ' vA=tw*clamp(persp*0.95,0.35,1.25);',
@@ -229,7 +231,7 @@ function buf(name,data,size){
 }
 buf('aA',posA,3);buf('aB',posB,3);buf('aC',posC,3);buf('aD',posD,3);
 var colBuf=buf('aCol',col,3);buf('aMeta',meta,3);
-var U={};['uTime','uMorph','uFrom','uTo','uRot','uTilt','uZoom','uPR','uAspect','uFit'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+var U={};['uTime','uMorph','uFrom','uTo','uRot','uTilt','uZoom','uPR','uAspect','uFit','uYOff'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.disable(gl.DEPTH_TEST);
 
 var DPR=Math.min(devicePixelRatio||1,2);
@@ -332,7 +334,7 @@ function frame(now){
   gl.uniform1f(U.uFrom,from);gl.uniform1f(U.uTo,to);
   gl.uniform1f(U.uRot,rot);gl.uniform1f(U.uTilt,tilt);
   gl.uniform1f(U.uZoom,zoom);gl.uniform1f(U.uPR,DPR);
-  gl.uniform1f(U.uAspect,innerWidth/innerHeight);gl.uniform1f(U.uFit,Math.max(.4,Math.min(1,(innerWidth/innerHeight)/1.55)));
+  var asp=innerWidth/innerHeight;gl.uniform1f(U.uAspect,asp);gl.uniform1f(U.uFit,Math.min(1,asp*.76));gl.uniform1f(U.uYOff,asp<.8?.16:(asp<1.1?.06:0));
   gl.drawArrays(gl.POINTS,0,N);
 
   fctx.clearRect(0,0,fx.width,fx.height);
