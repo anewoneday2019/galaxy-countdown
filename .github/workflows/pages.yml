@@ -1363,7 +1363,9 @@ jobs:
           print('OSS display-only photo patch done')
           PY
           npm run build && python3 ../perf_patch.py
-      - uses: actions/upload-pages-artifact@v3
+      -  name: Copy New Year 2027 page
+        run: mkdir -p site/dist/newyear2027 && cp -R newyear2027/. site/dist/newyear2027/
+        - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
       - id: deployment
